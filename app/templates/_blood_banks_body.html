@@ -1,0 +1,70 @@
+<div class="disclaimer-banner mb-4">
+  <i class="bi bi-info-circle-fill"></i>
+  <div><strong>Sample Directory (Demo Data):</strong> {{ directory.notice }}</div>
+</div>
+
+<div class="panel mb-4">
+  <form class="search-form" method="get" action="{{ url_for('main.blood_banks') }}">
+    <div>
+      <label for="bank-query">City or PIN code</label>
+      <input id="bank-query" name="q" class="form-control" value="{{ query }}" placeholder="e.g. Hyderabad, 500082, Bengaluru, Mumbai">
+    </div>
+    <div>
+      <label for="bank-service">Service filter</label>
+      <select id="bank-service" name="service" class="form-control">
+        <option value="">All services</option>
+        <option {{ 'selected' if service == 'Whole Blood' else '' }}>Whole Blood</option>
+        <option {{ 'selected' if service == 'Platelets' else '' }}>Platelets</option>
+        <option {{ 'selected' if service == 'Plasma' else '' }}>Plasma</option>
+        <option {{ 'selected' if service == '24/7 Emergency' else '' }}>24/7 Emergency</option>
+      </select>
+    </div>
+    <button class="btn btn-red" type="submit"><i class="bi bi-search me-1"></i> Search</button>
+  </form>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="panel">
+      <div class="panel-head">
+        <h3>Live Satellite Map</h3>
+        <div class="d-flex align-items-center gap-2">
+          <button type="button" class="btn btn-sm btn-outline-red" id="locateMeBtn"><i class="bi bi-crosshair me-1"></i> My location</button>
+          <span class="count-badge">{{ directory.blood_banks|length }} locations</span>
+        </div>
+      </div>
+      <div id="bloodBankMap" class="map-frame"></div>
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="panel">
+      <div class="panel-head">
+        <h3>Blood Bank Directory</h3>
+        <span class="muted small">Demo coordinates</span>
+      </div>
+      {% for bank in directory.blood_banks %}
+      <div class="request-mini flex-column align-items-start gap-1">
+        <div class="d-flex justify-content-between w-100 align-items-center">
+          <strong>{{ bank.name }}</strong>
+          {% if bank.distance_km is not none %}
+          <span class="status approved">{{ bank.distance_km }} km</span>
+          {% endif %}
+        </div>
+        <small>{{ bank.address }} · PIN {{ bank.pincode }}</small>
+        <small><i class="bi bi-telephone me-1"></i>{{ bank.phone }} · {{ bank.hours }}</small>
+        <div class="d-flex flex-wrap gap-1 mt-1">
+          {% for svc in bank.services %}
+          <span class="status normal">{{ svc }}</span>
+          {% endfor %}
+        </div>
+      </div>
+      {% else %}
+      <div class="empty-state">
+        <i class="bi bi-geo-alt"></i>
+        <p>No sample blood banks matched your search.</p>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+<script id="blood-banks-data" type="application/json">{{ directory.blood_banks|tojson }}</script>

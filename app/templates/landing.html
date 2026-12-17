@@ -1,0 +1,149 @@
+{% extends "base.html" %}
+{% block title %}BloodBridge — Every Drop Creates Hope{% endblock %}
+{% block public_content %}
+<nav class="public-nav">
+  <a class="brand" href="{{ url_for('main.landing') }}">
+    <span class="brand-mark"><i class="bi bi-droplet-fill"></i></span>
+    <span>Blood<span>Bridge</span></span>
+  </a>
+  <div class="public-nav-actions">
+    <a href="{{ url_for('main.blood_banks') }}" class="btn btn-sm btn-outline-red d-none d-md-inline-flex align-items-center gap-1">
+      <i class="bi bi-geo-alt"></i> Blood Banks
+    </a>
+    {% include "theme_toggle.html" %}
+    <a href="{{ url_for('auth.login') }}" class="btn btn-outline-red">Sign in</a>
+    <a href="{{ url_for('auth.register') }}" class="btn btn-red">Get Started</a>
+  </div>
+</nav>
+
+<section class="hero-cinematic">
+  <canvas class="hero-particles" id="heroParticles" aria-hidden="true"></canvas>
+  <div>
+    <span class="eyebrow gsap-hero"><i class="bi bi-heart-pulse-fill"></i> Next-Gen Healthcare Coordination</span>
+    <h1 class="gsap-hero">Every Drop<br><em>Creates Hope.</em></h1>
+    <p class="gsap-hero">
+      BloodBridge unifies real-time blood inventory, ABO/Rh smart donor matching, AI shortage forecasting,
+      and hospital coordination into one secure, life-saving platform.
+    </p>
+    <div class="hero-actions gsap-hero">
+      <a href="{{ url_for('donor.donate') if current_user.is_authenticated else url_for('auth.register') }}" class="btn btn-red btn-lg">
+        Get Started <i class="bi bi-arrow-right ms-1"></i>
+      </a>
+      <a href="{{ url_for('recipient.requests') if current_user.is_authenticated else url_for('auth.login') }}" class="btn btn-outline-red btn-lg">
+        <i class="bi bi-lightning-charge-fill me-1"></i> Request Blood
+      </a>
+    </div>
+    <div class="hero-stats-strip gsap-hero">
+      <div class="hero-stat-pill">
+        <strong data-countup="{{ landing_stats.available_units }}">{{ landing_stats.available_units }}</strong>
+        <span>Available Units</span>
+      </div>
+      <div class="hero-stat-pill">
+        <strong data-countup="{{ landing_stats.donors }}">{{ landing_stats.donors }}</strong>
+        <span>Registered Donors</span>
+      </div>
+      <div class="hero-stat-pill">
+        <strong data-countup="{{ landing_stats.fulfilled }}">{{ landing_stats.fulfilled }}</strong>
+        <span>Requests Fulfilled</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="hero-visual blood-drop-stage gsap-hero">
+    <div class="orbital-ring r1" aria-hidden="true"></div>
+    <div class="orbital-ring r2" aria-hidden="true"></div>
+    <div class="blood-drop-3d" aria-hidden="true">
+      <svg class="blood-drop-svg" viewBox="0 0 180 230" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="dropGrad" cx="35%" cy="30%" r="75%">
+            <stop offset="0%" stop-color="#FF8DA1"/>
+            <stop offset="40%" stop-color="#FF304F"/>
+            <stop offset="100%" stop-color="#880E27"/>
+          </radialGradient>
+        </defs>
+        <path d="M90 12C90 12 22 96 22 146C22 185.765 52.4446 218 90 218C127.555 218 158 185.765 158 146C158 96 90 12 90 12Z" fill="url(#dropGrad)"/>
+        <ellipse cx="64" cy="132" rx="14" ry="28" transform="rotate(-18 64 132)" fill="rgba(255,255,255,0.22)"/>
+      </svg>
+    </div>
+
+    <div class="floating-card fc1">
+      <span>Live Available Stock</span>
+      <strong data-countup="{{ landing_stats.available_units }}">{{ landing_stats.available_units }}</strong>
+      <small>Unexpired &amp; unreserved units</small>
+    </div>
+
+    <div class="floating-card fc2 floating-emergency">
+      <i class="bi bi-broadcast-pin"></i>
+      <span>
+        {% if landing_stats.emergency %}
+        <strong><span class="badge-dot"></span>{{ landing_stats.emergency.blood_group }} Needed</strong>
+        <small>{{ landing_stats.emergency.hospital }} · {{ landing_stats.emergency.city }}</small>
+        {% else %}
+        <strong><span class="badge-dot"></span>24/7 Ready</strong>
+        <small>Emergency coordination active</small>
+        {% endif %}
+      </span>
+    </div>
+  </div>
+</section>
+
+<section class="landing-section gsap-reveal">
+  <div class="landing-section-head">
+    <span class="eyebrow"><i class="bi bi-cpu-fill"></i> Platform Capabilities</span>
+    <h2>Built for speed, safety, and clinical clarity</h2>
+    <p class="muted">Every module works together to shorten response times while keeping medical verification firmly in the hands of professionals.</p>
+  </div>
+  <div class="feature-grid">
+    <article class="glass-card">
+      <div class="stat-icon red"><i class="bi bi-diagram-3-fill"></i></div>
+      <h4>Smart ABO/Rh Matching</h4>
+      <p>Ranks compatible donors by blood group compatibility, city proximity, and 56-day donation interval rules with transparent explanations.</p>
+    </article>
+    <article class="glass-card">
+      <div class="stat-icon green"><i class="bi bi-shield-check"></i></div>
+      <h4>Verified Stock Integrity</h4>
+      <p>Tracks available, reserved, and expired units separately so expired or reserved stock is never presented as available.</p>
+    </article>
+    <article class="glass-card">
+      <div class="stat-icon blue"><i class="bi bi-graph-up-arrow"></i></div>
+      <h4>AI Shortage Forecasting</h4>
+      <p>Combines live inventory and active requests with baseline demand models to highlight upcoming group shortages early.</p>
+    </article>
+    <article class="glass-card">
+      <div class="stat-icon orange"><i class="bi bi-geo-alt-fill"></i></div>
+      <h4>OpenStreetMap Locator</h4>
+      <p>Interactive blood-bank map with city and PIN code search, distance estimates, and direct navigation to the demo directory.</p>
+    </article>
+  </div>
+</section>
+
+<footer class="site-footer">
+  <div class="footer-grid">
+    <div>
+      <a class="brand mb-3" href="{{ url_for('main.landing') }}">
+        <span class="brand-mark"><i class="bi bi-droplet-fill"></i></span>
+        <span>Blood<span>Bridge</span></span>
+      </a>
+      <p class="muted small mb-0" style="max-width: 360px;">
+        Every Drop Creates Hope. A unified blood donation, inventory, and hospital coordination platform built with Flask and AWS-ready architecture.
+      </p>
+    </div>
+    <div class="footer-links">
+      <strong class="mb-1">Platform</strong>
+      <a href="{{ url_for('auth.register') }}">Create Donor / Recipient Account</a>
+      <a href="{{ url_for('auth.login') }}">Sign In to Portal</a>
+      <a href="{{ url_for('main.blood_banks') }}">Nearby Blood Bank Map</a>
+    </div>
+    <div class="footer-links">
+      <strong class="mb-1">Support &amp; Safety</strong>
+      <span class="muted small">Coordination Desk: support@bloodbridge.demo</span>
+      <span class="muted small">Emergency: Contact local hospital / 112 / 911</span>
+      <span class="muted small">All clinical decisions require licensed staff review.</span>
+    </div>
+  </div>
+  <div class="border-top pt-3 d-flex justify-content-between flex-wrap gap-2 small muted" style="border-color: var(--line) !important;">
+    <span>&copy; 2026 BloodBridge Healthcare Platform</span>
+    <span>Every Drop Creates Hope</span>
+  </div>
+</footer>
+{% endblock %}

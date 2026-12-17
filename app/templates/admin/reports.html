@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}Reports & AI Analytics — BloodBridge{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div><span>Analytics</span><h1>Reports &amp; AI Forecasting</h1></div>
+  <a class="btn btn-red" href="{{ url_for('admin.export_reports') }}"><i class="bi bi-file-earmark-spreadsheet me-1"></i> Export CSV Report</a>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-6">
+    <div class="panel h-100">
+      <div class="panel-head"><h3>Available Inventory by Blood Group</h3></div>
+      <canvas id="reportInventory"></canvas>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="panel h-100">
+      <div class="panel-head"><h3>Monthly Collection Units</h3></div>
+      <canvas id="reportDonations"></canvas>
+    </div>
+  </div>
+</div>
+
+<div class="panel mt-4">
+  <div class="panel-head">
+    <div>
+      <h3>AI Demand &amp; Shortage Forecast</h3>
+      <span class="availability-caption">{{ forecast.model_label }}</span>
+    </div>
+    <span class="status pending">Demo Forecast Model</span>
+  </div>
+  <div class="table-responsive">
+    <table class="table">
+      <thead><tr><th>Blood Group</th><th>Available Units</th><th>Active Requests</th><th>7d Projected Demand</th><th>Shortage Risk</th><th>Suggested Collection</th></tr></thead>
+      <tbody>
+        {% for f in forecast.forecasts %}
+        <tr>
+          <td><span class="blood-badge">{{ f.blood_group }}</span></td>
+          <td>{{ f.available }}</td>
+          <td>{{ f.active_demand }}</td>
+          <td>{{ f.projected_7d_demand }}</td>
+          <td><span class="forecast-pill {{ f.shortage_risk }}">{{ f.shortage_risk }}</span></td>
+          <td>+{{ f.recommended_collection }} units</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="panel mt-4">
+  <div class="panel-head"><h3>Recent Audit Logs</h3></div>
+  <div class="table-responsive">
+    <table class="table">
+      <thead><tr><th>Action</th><th>Details</th><th>User ID</th><th>Timestamp</th></tr></thead>
+      <tbody>
+        {% for a in audit %}
+        <tr>
+          <td><strong>{{ a.action }}</strong></td>
+          <td>{{ a.details }}</td>
+          <td class="muted">{{ a.user_id[:12] if a.user_id else '-' }}</td>
+          <td>{{ a.created_at[:19] }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="4">No audit logs recorded.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<script id="report-inventory-data" type="application/json">{{ inventory_data|tojson }}</script>
+<script id="report-donation-data" type="application/json">{{ donation_data|tojson }}</script>
+{% endblock %}

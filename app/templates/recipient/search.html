@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}Smart Donor Matching — BloodBridge{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div><span>Compatibility &amp; Location</span><h1>Smart Donor Matching</h1></div>
+  <a class="btn btn-outline-red" href="{{ url_for('main.blood_banks') }}"><i class="bi bi-geo-alt me-1"></i> Blood Bank Map</a>
+</div>
+
+<div class="disclaimer-banner mb-4">
+  <i class="bi bi-shield-exclamation"></i>
+  <div><strong>Clinical Notice:</strong> {{ medical_disclaimer }}</div>
+</div>
+
+<div class="panel mb-4">
+  <form class="row g-3 align-items-end" method="get" action="{{ url_for('recipient.search') }}">
+    <div class="col-md-4">
+      <label for="search-bg">Required blood group</label>
+      <select id="search-bg" name="blood_group" class="form-control" required>
+        <option value="">Select blood group</option>
+        <option value="Any" {{ 'selected' if blood_group == 'Any' else '' }}>Any</option>
+        {% for g in ['A+','A-','B+','B-','AB+','AB-','O+','O-'] %}
+        <option value="{{ g }}" {{ 'selected' if blood_group == g else '' }}>{{ g }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-4">
+      <label for="search-city">City</label>
+      <input id="search-city" name="city" class="form-control" value="{{ city or '' }}" placeholder="e.g. Hyderabad">
+    </div>
+    <div class="col-md-2">
+      <label for="search-compat">Compatibility</label>
+      <select id="search-compat" name="compatible" class="form-control">
+        <option value="1" {{ 'selected' if include_compatible else '' }}>ABO/Rh Compatible</option>
+        <option value="0" {{ 'selected' if not include_compatible else '' }}>Exact Group Only</option>
+      </select>
+    </div>
+    <div class="col-md-2">
+      <button class="btn btn-red w-100" type="submit" style="height: 44px;">Find matches</button>
+    </div>
+  </form>
+</div>
+
+<div class="panel">
+  <div class="panel-head">
+    <h3>Matching Donors</h3>
+    <span class="count-badge">{{ results|length }} found</span>
+  </div>
+  {% for d in results %}
+  <div class="match-card">
+    <div>
+      <div class="d-flex align-items-center gap-2 mb-1">
+        <span class="blood-badge">{{ d.blood_group }}</span>
+        <strong>{{ d.name }}</strong>
+        <span class="muted small">{{ d.city or 'City not specified' }}</span>
+      </div>
+      <div class="small muted mb-1">{{ d.reasons|join(' · ') }}</div>
+      <div class="small">Contact: <strong>{{ d.phone or '-' }}</strong>{% if d.email %} · <a href="mailto:{{ d.email }}">{{ d.email }}</a>{% endif %}</div>
+    </div>
+    <span class="match-score">{{ d.score }}% match</span>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <i class="bi bi-search-heart"></i>
+    <p>Select a blood group and click Find matches to view compatible donors.</p>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

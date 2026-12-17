@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% block title %}Live Blood Inventory — BloodBridge{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div>
+    <span>Blood Stock</span>
+    <h1>Live Blood Inventory</h1>
+  </div>
+  <span class="live-badge"><i class="bi bi-shield-check"></i> {{ totals.available }} available · {{ totals.reserved }} reserved · {{ totals.expired }} expired</span>
+</div>
+
+<div class="blood-group-grid mb-4">
+  {% for item in inventory_summary %}
+  <article class="blood-group-card">
+    <span class="blood-badge">{{ item.blood_group }}</span>
+    <div class="blood-group-quantity">
+      <strong>{{ item.available_units }}</strong><span>available</span>
+    </div>
+    <div class="stock-indicator {{ 'low' if item.low_stock or item.is_expired else 'available' }}">
+      {% if item.is_expired %}
+      <i class="bi bi-x-circle"></i> Expired ({{ item.expired_units }}u)
+      {% elif item.low_stock %}
+      <i class="bi bi-exclamation-triangle"></i> Low stock · {{ item.reserved_units }} reserved
+      {% else %}
+      <i class="bi bi-check-circle"></i> Healthy · {{ item.reserved_units }} reserved
+      {% endif %}
+    </div>
+  </article>
+  {% endfor %}
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-5">
+    <div class="panel h-100">
+      <div class="panel-head"><h3>Update Blood Stock</h3></div>
+      <form method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <label for="inv-group">Blood group</label>
+        <select id="inv-group" name="blood_group" class="form-control" required>
+          {% for g in ['A+','A-','B+','B-','AB+','AB-','O+','O-'] %}
+          <option>{{ g }}</option>
+          {% endfor %}
+        </select>
+        <label for="inv-units">Total units in storage</label>
+        <input id="inv-units" name="units" type="number" min="0" class="form-control" value="5" required>
+        <label for="inv-reserved">Reserved units (excluded from available)</label>
+        <input id="inv-reserved" name="reserved_units" type="number" min="0" class="form-control" value="0">
+        <label for="inv-coll">Collection date</label>
+        <input id="inv-coll" name="collection_date" type="date" class="form-control">
+        <label for="inv-exp">Expiry date</label>
+        <input id="inv-exp" name="expiry_date" type="date" class="form-control">
+        <button class="btn btn-red w-100 mt-3" type="submit">Update inventory</button>
+      </form>
+    </div>
+  </div>
+  <div class="col-lg-7">
+    <div class="panel h-100">
+      <div class="panel-head"><h3>Available vs. Reserved vs. Expired</h3></div>
+      <canvas id="inventoryBreakdownChart"></canvas>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4 mt-1">
+  <div class="col-lg-7">
+    <div class="panel">
+      <div class="panel-head"><h3>Inventory Update History</h3></div>
+      <div class="table-responsive">
+        <table class="table">
+          <thead><tr><th>Blood Group</th><th>Change</th><th>Type</th><th>Timestamp</th></tr></thead>
+          <tbody>
+            {% for tx in transactions %}
+            <tr>
+              <td><span class="blood-badge">{{ tx.blood_group }}</span></td>
+              <td>{{ '+' if tx.units_change > 0 else '' }}{{ tx.units_change }}</td>
+              <td>{{ tx.transaction_type|replace('_',' ')|title }}</td>
+              <td>{{ tx.created_at[:16] }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="4">No transactions recorded yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="panel">
+      <div class="panel-head"><h3>Collection History</h3></div>
+      {% for col in collections %}
+      <div class="request-mini">
+        <span class="blood-badge">{{ col.blood_group }}</span>
+        <div><strong>{{ col.name }}</strong><small>{{ col.units }} units · {{ col.donation_date }}</small></div>
+        <span class="status fulfilled">{{ col.status }}</span>
+      </div>
+      {% else %}
+      <p class="muted">No collections recorded yet.</p>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+<script id="inventory-breakdown-data" type="application/json">{{ chart_data|tojson }}</script>
+{% endblock %}

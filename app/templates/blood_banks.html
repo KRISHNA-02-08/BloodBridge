@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+{% block title %}Nearby Blood Banks — BloodBridge{% endblock %}
+
+{% block content %}
+<div class="page-heading">
+  <div>
+    <span>Location &amp; Map</span>
+    <h1>Nearby Blood Bank Locator</h1>
+  </div>
+  <span class="live-badge"><i class="bi bi-geo-alt-fill"></i> OpenStreetMap</span>
+</div>
+{% include "_blood_banks_body.html" %}
+{% endblock %}
+
+{% block public_content %}
+<nav class="public-nav">
+  <a class="brand" href="{{ url_for('main.landing') }}">
+    <span class="brand-mark"><i class="bi bi-droplet-fill"></i></span>
+    <span>Blood<span>Bridge</span></span>
+  </a>
+  <div class="public-nav-actions">
+    {% include "theme_toggle.html" %}
+    <a href="{{ url_for('auth.login') }}" class="btn btn-outline-red">Sign in</a>
+    <a href="{{ url_for('auth.register') }}" class="btn btn-red">Get Started</a>
+  </div>
+</nav>
+<div class="content mx-auto">
+  <div class="page-heading">
+    <div>
+      <span>Location &amp; Map</span>
+      <h1>Nearby Blood Bank Locator</h1>
+    </div>
+    <span class="live-badge"><i class="bi bi-geo-alt-fill"></i> OpenStreetMap</span>
+  </div>
+  {% include "_blood_banks_body.html" %}
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+(() => {
+  const mapEl = document.getElementById("bloodBankMap");
+  const dataEl = document.getElementById("blood-banks-data");
+  if (!mapEl || !dataEl || !window.L) return;
+  const banks = JSON.parse(dataEl.textContent || "[]");
+  const center = banks.length ? [banks[0].lat, banks[0].lng] : [17.385, 78.4867];
+
+  const satelliteImagery = L.tileLayer(
+    "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+    {
+      attribution: "Tiles &copy; Esri &mdash; Source: Esri, Maxar, Earthstar Geographics",
+      maxZoom: 19,
+    }
+  );
+
+  const satelliteLabels = L.tileLayer(
+    "https://services.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}",
+    {
+      attribution: "Labels &copy; Esri",
+      maxZoom: 19,
+    }
+  );
+
+  const streetMap = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    attribution: "&copy; OpenStreetMap contributors",
+    maxZoom: 19,
+  });
+
+  const satelliteHybrid = L.layerGroup([satelliteImagery, satelliteLabels]);
+  const map = L.map(mapEl, {
+    center,
+    zoom: banks.length === 1 ? 13 : 5,
+    layers: [satelliteHybrid],
+  });
+
+  L.control.layers(
+    {
+      "Satellite (Live)": satelliteHybrid,
+      "Satellite (Clean)": satelliteImagery,
+      "Street Map": streetMap,
+    },
+    null,
+    { position: "topright" }
+  ).addTo(map);
+
+  banks.forEach((bank) => {
+    const marker = L.marker([bank.lat, bank.lng]).addTo(map);
+    const popupEl = document.createElement("div");
+    const titleEl = document.createElement("strong");
+    titleEl.textContent = bank.name;
+    const addrEl = document.createElement("div");
+    addrEl.textContent = bank.address;
+    const phoneEl = document.createElement("small");
+    phoneEl.textContent = bank.phone;
+    popupEl.appendChild(titleEl);
+    popupEl.appendChild(addrEl);
+    popupEl.appendChild(phoneEl);
+    marker.bindPopup(popupEl);
+  });
+
+  const locateBtn = document.getElementById("locateMeBtn");
+  locateBtn?.addEventListener("click", () => {
+    if (!navigator.geolocation) return;
+    locateBtn.disabled = true;
+    locateBtn.innerHTML = '<i class="bi bi-hourglass-split me-1"></i> Locating...';
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        const userCoords = [pos.coords.latitude, pos.coords.longitude];
+        map.setView(userCoords, 13);
+        L.circleMarker(userCoords, {
+          radius: 9,
+          color: "#FFFFFF",
+          weight: 2,
+          fillColor: "#FF1744",
+          fillOpacity: 0.95,
+        })
+          .addTo(map)
+          .bindPopup("<strong>Your Live Location</strong>")
+          .openPopup();
+        locateBtn.disabled = false;
+        locateBtn.innerHTML = '<i class="bi bi-crosshair me-1"></i> My location';
+      },
+      () => {
+        locateBtn.disabled = false;
+        locateBtn.innerHTML = '<i class="bi bi-crosshair me-1"></i> Location denied';
+      }
+    );
+  });
+})();
+</script>
+{% endblock %}

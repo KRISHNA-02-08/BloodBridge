@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+{% block title %}Create Account - BloodBridge{% endblock %}
+{% block extra_head %}
+<link href="{{ url_for('static', filename='css/auth.css') }}" rel="stylesheet">
+{% endblock %}
+{% block public_content %}
+<main class="auth-page auth-page-register">
+  <div class="auth-atmosphere" aria-hidden="true">
+    <span class="auth-orb auth-orb-one"></span>
+    <span class="auth-orb auth-orb-two"></span>
+    <i class="bi bi-droplet-fill auth-drop auth-drop-one"></i>
+    <i class="bi bi-droplet-fill auth-drop auth-drop-three"></i>
+  </div>
+
+  <section class="auth-card auth-card-register" aria-label="Create a BloodBridge account">
+    <aside class="auth-showcase auth-showcase-register">
+      <a class="brand auth-brand" href="{{ url_for('main.landing') }}">
+        <span class="brand-mark"><i class="bi bi-droplet-fill" aria-hidden="true"></i></span>
+        <span>Blood<span>Bridge</span></span>
+      </a>
+      <div class="auth-showcase-copy">
+        <span class="auth-kicker"><i class="bi bi-heart-pulse-fill" aria-hidden="true"></i> Be part of the change</span>
+        <h1>Small acts.<br><em>Extraordinary</em><br>impact.</h1>
+        <p>Join a caring community where every donor and every request brings hope closer.</p>
+        <div class="auth-trust"><i class="bi bi-shield-lock-fill" aria-hidden="true"></i><span>Your details stay protected</span></div>
+      </div>
+      <div class="auth-showcase-foot"><span class="auth-pulse"></span> Together, we make care possible</div>
+      <i class="bi bi-droplet-fill auth-showcase-drop" aria-hidden="true"></i>
+    </aside>
+
+    <section class="auth-panel auth-panel-register">
+      <div class="auth-panel-top">
+        <span class="auth-mobile-brand"><i class="bi bi-droplet-fill" aria-hidden="true"></i> Blood<span>Bridge</span></span>
+        {% include "theme_toggle.html" %}
+      </div>
+      <div class="auth-form-wrap">
+        <span class="auth-form-icon"><i class="bi bi-person-plus" aria-hidden="true"></i></span>
+        <p class="auth-eyebrow">JOIN THE COMMUNITY</p>
+        <h2>Create your account</h2>
+        <p class="auth-intro">One account connects you to both donor and recipient features.</p>
+
+        <form class="auth-form auth-register-form" method="post" action="{{ url_for('auth.register') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <div class="auth-register-grid">
+            <div class="auth-field">
+              <label for="register-name">Full name</label>
+              <div class="auth-input-wrap">
+                <i class="bi bi-person" aria-hidden="true"></i>
+                <input id="register-name" class="form-control auth-input" name="name" autocomplete="name" placeholder="Your name" required>
+              </div>
+            </div>
+            <div class="auth-field">
+              <label for="register-email">Email address</label>
+              <div class="auth-input-wrap">
+                <i class="bi bi-envelope" aria-hidden="true"></i>
+                <input id="register-email" class="form-control auth-input" type="email" name="email" autocomplete="email" placeholder="you@example.com" required>
+              </div>
+            </div>
+            <div class="auth-field">
+              <label for="register-password">Password</label>
+              <div class="auth-input-wrap">
+                <i class="bi bi-lock" aria-hidden="true"></i>
+                <input id="register-password" class="form-control auth-input" type="password" name="password" minlength="8" autocomplete="new-password" placeholder="At least 8 characters" required>
+                <button class="auth-password-toggle" type="button" data-toggle-password="register-password" aria-label="Show password" aria-pressed="false">
+                  <i class="bi bi-eye" aria-hidden="true"></i>
+                </button>
+              </div>
+            </div>
+            <div class="auth-field">
+              <label for="register-phone">Phone number</label>
+              <div class="auth-input-wrap">
+                <i class="bi bi-telephone" aria-hidden="true"></i>
+                <input id="register-phone" class="form-control auth-input" type="tel" name="phone" autocomplete="tel" placeholder="Your phone number" required>
+              </div>
+            </div>
+            <div class="auth-field">
+              <label for="register-age">Age</label>
+              <div class="auth-input-wrap">
+                <i class="bi bi-calendar3" aria-hidden="true"></i>
+                <input id="register-age" class="form-control auth-input" type="number" name="age" min="18" max="100" placeholder="18–100" required>
+              </div>
+            </div>
+            <div class="auth-field">
+              <label for="register-gender">Gender</label>
+              <div class="auth-input-wrap auth-select-wrap">
+                <i class="bi bi-person-vcard" aria-hidden="true"></i>
+                <select id="register-gender" class="form-control auth-input" name="gender" required>
+                  <option value="">Select gender</option>
+                  <option>Male</option><option>Female</option><option>Other</option><option>Prefer not to say</option>
+                </select>
+              </div>
+            </div>
+            <div class="auth-field">
+              <label for="register-role">Starting dashboard</label>
+              <div class="auth-input-wrap auth-select-wrap">
+                <i class="bi bi-grid" aria-hidden="true"></i>
+                <select id="register-role" class="form-control auth-input" name="role" required>
+                  <option value="">Choose a dashboard</option>
+                  <option value="donor">Donor dashboard</option>
+                  <option value="recipient">Recipient dashboard</option>
+                </select>
+              </div>
+            </div>
+            <div class="auth-field">
+              <label for="register-blood-group">Blood group</label>
+              <div class="auth-input-wrap auth-select-wrap">
+                <i class="bi bi-droplet" aria-hidden="true"></i>
+                <select id="register-blood-group" class="form-control auth-input" name="blood_group" required>
+                  <option value="">Select blood group</option>
+                  {% for group in ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'] %}
+                  <option>{{ group }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+            </div>
+            <div class="auth-field auth-field-wide">
+              <label for="register-city">City</label>
+              <div class="auth-input-wrap">
+                <i class="bi bi-geo-alt" aria-hidden="true"></i>
+                <input id="register-city" class="form-control auth-input" name="city" autocomplete="address-level2" placeholder="Your city" required>
+              </div>
+            </div>
+          </div>
+          <button class="auth-submit" type="submit">
+            <span>Create your account</span><i class="bi bi-arrow-up-right" aria-hidden="true"></i>
+          </button>
+        </form>
+
+        <p class="auth-switch">Already part of BloodBridge? <a href="{{ url_for('auth.login') }}">Sign in <i class="bi bi-arrow-right" aria-hidden="true"></i></a></p>
+      </div>
+      <p class="auth-legal"><i class="bi bi-shield-check" aria-hidden="true"></i> Your information is protected with secure sign-in.</p>
+    </section>
+  </section>
+</main>
+{% endblock %}

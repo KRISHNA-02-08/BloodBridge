@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block title %}Sign In - BloodBridge{% endblock %}
+{% block extra_head %}
+<link href="{{ url_for('static', filename='css/auth.css') }}" rel="stylesheet">
+{% endblock %}
+{% block public_content %}
+<main class="auth-page">
+  <div class="auth-atmosphere" aria-hidden="true">
+    <span class="auth-orb auth-orb-one"></span>
+    <span class="auth-orb auth-orb-two"></span>
+    <i class="bi bi-droplet-fill auth-drop auth-drop-one"></i>
+    <i class="bi bi-droplet-fill auth-drop auth-drop-two"></i>
+    <i class="bi bi-droplet-fill auth-drop auth-drop-three"></i>
+    <i class="bi bi-droplet-fill auth-drop auth-drop-four"></i>
+  </div>
+
+  <section class="auth-card" aria-label="Sign in to BloodBridge">
+    <aside class="auth-showcase">
+      <a class="brand auth-brand" href="{{ url_for('main.landing') }}">
+        <span class="brand-mark"><i class="bi bi-droplet-fill" aria-hidden="true"></i></span>
+        <span>Blood<span>Bridge</span></span>
+      </a>
+      <div class="auth-showcase-copy">
+        <span class="auth-kicker"><i class="bi bi-heart-pulse-fill" aria-hidden="true"></i> Care, connected</span>
+        <h1>Every connection<br>can <em>save a life.</em></h1>
+        <p>One trusted place to support donors, recipients, and the teams bringing them together.</p>
+        <div class="auth-trust"><i class="bi bi-shield-lock-fill" aria-hidden="true"></i><span>Secure access to your BloodBridge account</span></div>
+      </div>
+      <div class="auth-showcase-foot"><span class="auth-pulse"></span> Here for every heartbeat</div>
+      <i class="bi bi-droplet-fill auth-showcase-drop" aria-hidden="true"></i>
+    </aside>
+
+    <section class="auth-panel">
+      <div class="auth-panel-top">
+        <span class="auth-mobile-brand"><i class="bi bi-droplet-fill" aria-hidden="true"></i> Blood<span>Bridge</span></span>
+        {% include "theme_toggle.html" %}
+      </div>
+      <div class="auth-form-wrap">
+        <span class="auth-form-icon"><i class="bi bi-person-heart" aria-hidden="true"></i></span>
+        <p class="auth-eyebrow">WELCOME BACK</p>
+        <h2>Sign in to your account</h2>
+        <p class="auth-intro">Your community is better with you here.</p>
+
+        <form class="auth-form" method="post" action="{{ url_for('auth.login') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <label for="login-email">Email address</label>
+          <div class="auth-input-wrap">
+            <i class="bi bi-envelope" aria-hidden="true"></i>
+            <input id="login-email" class="form-control auth-input" type="email" name="email"
+                   value="{{ request.form.get('email', '') }}" autocomplete="email"
+                   placeholder="you@example.com" required>
+          </div>
+
+          <label for="login-password">Password</label>
+          <div class="auth-input-wrap">
+            <i class="bi bi-lock" aria-hidden="true"></i>
+            <input id="login-password" class="form-control auth-input" type="password" name="password"
+                   autocomplete="current-password" placeholder="Enter your password" required>
+            <button class="auth-password-toggle" type="button" data-toggle-password="login-password"
+                    aria-label="Show password" aria-pressed="false">
+              <i class="bi bi-eye" aria-hidden="true"></i>
+            </button>
+          </div>
+
+          <div class="auth-options">
+            <label class="auth-check" for="remember-me">
+              <input id="remember-me" type="checkbox" name="remember" value="on">
+              <span class="auth-checkmark" aria-hidden="true"><i class="bi bi-check"></i></span>
+              <span>Remember me</span>
+            </label>
+            <a class="auth-text-link" href="{{ url_for('auth.forgot_password') }}">Forgot password?</a>
+          </div>
+
+          <button class="auth-submit" type="submit">
+            <span>Sign in securely</span><i class="bi bi-arrow-up-right" aria-hidden="true"></i>
+          </button>
+        </form>
+
+        <p class="auth-switch">New to BloodBridge? <a href="{{ url_for('auth.register') }}">Create an account <i class="bi bi-arrow-right" aria-hidden="true"></i></a></p>
+
+        <details class="auth-demo">
+          <summary><i class="bi bi-stars" aria-hidden="true"></i> Explore demo accounts</summary>
+          <div class="auth-demo-content">
+            <span><strong>Admin</strong><span>admin@bloodbridge.demo</span><code>Admin@123</code></span>
+            <span><strong>Donor</strong><span>donor@bloodbridge.demo</span><code>Donor@123</code></span>
+            <span><strong>Recipient</strong><span>recipient@bloodbridge.demo</span><code>Recipient@123</code></span>
+            <small>Demo credentials are for local development only.</small>
+          </div>
+        </details>
+      </div>
+      <p class="auth-legal"><i class="bi bi-shield-check" aria-hidden="true"></i> Your information is protected with secure sign-in.</p>
+    </section>
+  </section>
+</main>
+{% endblock %}

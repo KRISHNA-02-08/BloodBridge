@@ -1,0 +1,163 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard — BloodBridge{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div>
+    <span>Command Center</span>
+    <h1>Admin Dashboard</h1>
+  </div>
+  <div class="d-flex align-items-center gap-2 flex-wrap">
+    <a class="btn btn-sm btn-outline-red" href="{{ url_for('admin.export_reports') }}"><i class="bi bi-download me-1"></i> Export CSV</a>
+    <span class="live-badge"><i class="bi bi-circle-fill"></i> System live</span>
+  </div>
+</div>
+
+<div class="stats-grid">
+  <div class="stat-card">
+    <div class="stat-icon red"><i class="bi bi-people"></i></div>
+    <div><span>Registered donors</span><strong data-countup="{{ stats.donors }}">{{ stats.donors }}</strong></div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon blue"><i class="bi bi-person-heart"></i></div>
+    <div><span>Recipients</span><strong data-countup="{{ stats.recipients }}">{{ stats.recipients }}</strong></div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon green"><i class="bi bi-droplet"></i></div>
+    <div><span>Available units</span><strong data-countup="{{ stats.units }}">{{ stats.units }}</strong></div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon orange"><i class="bi bi-exclamation-triangle"></i></div>
+    <div><span>Emergency / Pending</span><strong>{{ stats.emergency }} / {{ stats.pending }}</strong></div>
+  </div>
+</div>
+
+<section class="panel availability-panel mt-4" aria-labelledby="availability-heading">
+  <div class="panel-head">
+    <div>
+      <h3 id="availability-heading">Availability by blood group</h3>
+      <span class="availability-caption">Reserved ({{ totals.reserved }}) and expired ({{ totals.expired }}) units are excluded from available counts</span>
+    </div>
+    <a href="{{ url_for('admin.inventory') }}">Manage inventory</a>
+  </div>
+  <div class="blood-group-grid">
+    {% for item in inventory_summary %}
+    <article class="blood-group-card">
+      <span class="blood-badge">{{ item.blood_group }}</span>
+      <div class="blood-group-quantity">
+        <strong>{{ item.available_units }}</strong><span>avail</span>
+      </div>
+      {% if item.is_expired %}
+      <span class="stock-indicator low"><i class="bi bi-x-circle"></i> Expired ({{ item.expired_units }})</span>
+      {% elif item.low_stock %}
+      <span class="stock-indicator low"><i class="bi bi-exclamation-circle"></i> Low stock · {{ item.reserved_units }} res</span>
+      {% else %}
+      <span class="stock-indicator available"><i class="bi bi-check-circle"></i> Available · {{ item.reserved_units }} res</span>
+      {% endif %}
+    </article>
+    {% endfor %}
+  </div>
+</section>
+
+<div class="row g-4 mt-1">
+  <div class="col-lg-7">
+    <div class="panel h-100">
+      <div class="panel-head">
+        <h3>Inventory Breakdown (Available · Reserved · Expired)</h3>
+        <a href="{{ url_for('admin.inventory') }}">Details</a>
+      </div>
+      <canvas id="inventoryBreakdownChart"></canvas>
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="panel h-100">
+      <div class="panel-head">
+        <h3>Emergency &amp; Priority Requests</h3>
+        <span class="count-badge">{{ stats.emergency }} emergency</span>
+      </div>
+      {% for r in requests if r.priority == 'emergency' %}
+      <div class="request-mini">
+        <span class="blood-badge">{{ r.blood_group }}</span>
+        <div><strong>{{ r.name }}</strong><small>{{ r.hospital }} · {{ r.units }} units</small></div>
+        <span class="status {{ r.status }}">{{ r.status }}</span>
+      </div>
+      {% else %}
+      <div class="empty-state"><i class="bi bi-shield-check"></i><p>No active emergency requests</p></div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+<div class="row g-4 mt-1">
+  <div class="col-lg-7">
+    <div class="panel h-100">
+      <div class="panel-head">
+        <div>
+          <h3>AI 7-Day Shortage Forecast</h3>
+          <span class="availability-caption">{{ forecast.model_label }}</span>
+        </div>
+        <a href="{{ url_for('admin.reports') }}">Full analytics</a>
+      </div>
+      <div class="table-responsive">
+        <table class="table">
+          <thead><tr><th>Group</th><th>Avail</th><th>7d Projected</th><th>Risk</th></tr></thead>
+          <tbody>
+            {% for f in forecast.forecasts %}
+            <tr>
+              <td><span class="blood-badge">{{ f.blood_group }}</span></td>
+              <td>{{ f.available }}</td>
+              <td>{{ f.projected_7d_demand }}</td>
+              <td><span class="forecast-pill {{ f.shortage_risk }}">{{ f.shortage_risk }}</span></td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="panel h-100">
+      <div class="panel-head">
+        <h3>Recent Activity Timeline</h3>
+        <a href="{{ url_for('admin.reports') }}">Audit log</a>
+      </div>
+      {% for log in audit_logs %}
+      <div class="notice">
+        <i class="bi bi-activity"></i>
+        <div><strong>{{ log.action }}</strong><small>{{ log.details }} · {{ log.created_at[:16] }}</small></div>
+      </div>
+      {% else %}
+      <p class="muted">No recent audit events.</p>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+<div class="panel mt-4">
+  <div class="panel-head">
+    <h3>Recent Blood Requests</h3>
+    <a href="{{ url_for('admin.requests') }}">View all</a>
+  </div>
+  <div class="table-responsive">
+    <table class="table">
+      <thead><tr><th>Recipient</th><th>Blood group</th><th>Units</th><th>Hospital</th><th>Priority</th><th>Status</th></tr></thead>
+      <tbody>
+        {% for r in requests %}
+        <tr>
+          <td><strong>{{ r.name }}</strong></td>
+          <td><span class="blood-badge">{{ r.blood_group }}</span></td>
+          <td>{{ r.units }}</td>
+          <td>{{ r.hospital }}</td>
+          <td>{{ r.priority|title }}</td>
+          <td><span class="status {{ r.status }}">{{ r.status }}</span></td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6">No requests yet</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<script id="inventory-data" type="application/json">{{ chart_data|tojson }}</script>
+<script id="inventory-breakdown-data" type="application/json">{{ analytics.inventory|tojson }}</script>
+{% endblock %}

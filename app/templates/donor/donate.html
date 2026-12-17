@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Donate Blood{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div><span>Donation appointment</span><h1>Donate Blood</h1></div>
+</div>
+<div class="row g-4">
+  <div class="col-lg-5">
+    <div class="panel">
+      <h3>Schedule your donation</h3>
+      {% if profile %}
+      <div class="eligibility mb-3">
+        <i class="bi {{'bi-check-circle-fill' if profile.available and profile.eligible else 'bi-exclamation-circle-fill'}}"></i>
+        <div>
+          <strong>Blood group: {{profile.blood_group}}</strong>
+          <p>{{'Your profile is marked available for donation.' if profile.available and profile.eligible else 'Update your profile or wait for medical eligibility confirmation.'}}</p>
+        </div>
+      </div>
+      {% endif %}
+      <form method="post">
+        <input type="hidden" name="csrf_token" value="{{csrf_token()}}">
+        <label>Donation date</label>
+        <input class="form-control" type="date" name="donation_date" min="{{today}}" required>
+        <p class="muted mt-3">A blood bank representative will confirm eligibility and complete the donation record.</p>
+        <button class="btn btn-red w-100 mt-2" type="submit">
+          <i class="bi bi-calendar-check"></i> Schedule donation
+        </button>
+      </form>
+    </div>
+  </div>
+  <div class="col-lg-7">
+    <div class="panel">
+      <h3>My donation history</h3>
+      <div class="table-responsive">
+        <table class="table">
+          <thead><tr><th>Date</th><th>Group</th><th>Units</th><th>Status</th></tr></thead>
+          <tbody>
+            {% for d in history %}
+            <tr>
+              <td>{{d.donation_date}}</td>
+              <td><span class="blood-badge">{{d.blood_group}}</span></td>
+              <td>{{d.units}}</td>
+              <td><span class="status {{d.status}}">{{d.status|title}}</span></td>
+            </tr>
+            {% else %}
+            <tr><td colspan="4">No donations scheduled or recorded</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

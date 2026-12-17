@@ -1,0 +1,141 @@
+{% extends "base.html" %}
+{% block title %}Recipient Dashboard — BloodBridge{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div>
+    <span>Recipient Portal</span>
+    <h1>Recipient Dashboard</h1>
+  </div>
+  <div class="d-flex gap-2 flex-wrap">
+    <a class="btn btn-red" href="{{ url_for('recipient.requests') }}"><i class="bi bi-clipboard-plus me-1"></i> Full request page</a>
+    <a class="btn btn-outline-red" href="{{ url_for('recipient.search') }}"><i class="bi bi-search me-1"></i> Smart donor matching</a>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-5">
+    <div class="panel h-100" style="border-color: rgba(255, 48, 79, 0.35);">
+      <div class="panel-head">
+        <h3><i class="bi bi-lightning-charge-fill text-danger me-1"></i> Emergency Blood Request</h3>
+        <span class="status rejected">Fast Access</span>
+      </div>
+      <form method="post" action="{{ url_for('recipient.requests') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="row g-2">
+          <div class="col-6">
+            <label for="quick-bg">Blood group</label>
+            <select id="quick-bg" name="blood_group" class="form-control" required>
+              {% for g in ['A+','A-','B+','B-','AB+','AB-','O+','O-'] %}
+              <option>{{ g }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-6">
+            <label for="quick-units">Units (1-20)</label>
+            <input id="quick-units" name="units" type="number" min="1" max="20" value="1" class="form-control" required>
+          </div>
+        </div>
+        <label for="quick-city">City</label>
+        <input id="quick-city" name="city" class="form-control" value="{{ current_user.address or '' }}" placeholder="e.g. Hyderabad" required>
+        <label for="quick-hospital">Hospital name</label>
+        <input id="quick-hospital" name="hospital" class="form-control" placeholder="Hospital & department" required>
+        <label for="quick-priority">Urgency</label>
+        <select id="quick-priority" name="priority" class="form-control" required>
+          <option value="emergency">Emergency</option>
+          <option value="urgent">Urgent</option>
+          <option value="normal">Normal</option>
+        </select>
+        <button class="btn btn-red w-100 mt-3" type="submit">Submit blood request</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="col-lg-7">
+    <div class="panel mb-4">
+      <div class="panel-head">
+        <h3>Available Blood Inventory</h3>
+        <span class="count-badge">{{ totals.available }} available units</span>
+      </div>
+      <div class="blood-group-grid">
+        {% for item in inventory_summary %}
+        <article class="blood-group-card">
+          <span class="blood-badge">{{ item.blood_group }}</span>
+          <div class="blood-group-quantity"><strong>{{ item.available_units }}</strong><span>units</span></div>
+          <span class="stock-indicator {{ 'low' if item.low_stock else 'available' }}">
+            {{ 'Low stock' if item.low_stock else 'Available' }}
+          </span>
+        </article>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <h3>Your Request History</h3>
+        <a href="{{ url_for('recipient.requests') }}">View all</a>
+      </div>
+      {% for r in history %}
+      <div class="request-mini">
+        <span class="blood-badge">{{ r.blood_group }}</span>
+        <div><strong>{{ r.hospital }}</strong><small>{{ r.units }} units · {{ r.city }} · {{ r.priority|title }}</small></div>
+        <span class="status {{ r.status }}">{{ r.status }}</span>
+      </div>
+      {% else %}
+      <div class="empty-state"><i class="bi bi-clipboard-heart"></i><p>No blood requests submitted yet.</p></div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+<div class="row g-4 mt-1">
+  <div class="col-lg-7">
+    <div class="panel h-100">
+      <div class="panel-head">
+        <h3>Smart Donor Matches (Latest Request)</h3>
+        <a href="{{ url_for('recipient.search') }}">Search all</a>
+      </div>
+      <div class="disclaimer-banner mb-3">
+        <i class="bi bi-shield-exclamation"></i>
+        <span>{{ medical_disclaimer }}</span>
+      </div>
+      {% for m in smart_matches %}
+      <div class="match-card">
+        <div>
+          <div class="d-flex align-items-center gap-2 mb-1">
+            <span class="blood-badge">{{ m.blood_group }}</span>
+            <strong>{{ m.name }}</strong>
+            <small class="muted">{{ m.city }}</small>
+          </div>
+          <small class="muted">{{ m.reasons|join(' · ') }}</small>
+        </div>
+        <span class="match-score">{{ m.score }}% match</span>
+      </div>
+      {% else %}
+      <p class="muted mb-0">Submit a request or use Smart Donor Matching to view compatible donors.</p>
+      {% endfor %}
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="panel mb-4">
+      <div class="panel-head">
+        <h3>Nearby Blood Banks (Demo)</h3>
+        <a href="{{ url_for('main.blood_banks') }}">Open map</a>
+      </div>
+      {% for bank in nearby_banks %}
+      <div class="notice">
+        <i class="bi bi-geo-alt-fill"></i>
+        <div><strong>{{ bank.name }}</strong><small>{{ bank.address }} · {{ bank.phone }}</small></div>
+      </div>
+      {% endfor %}
+    </div>
+    <div class="panel">
+      <div class="panel-head"><h3>Notifications</h3></div>
+      {% for n in notifications %}
+      <div class="notice"><i class="bi bi-bell"></i><div><strong>{{ n.title }}</strong><small>{{ n.message }}</small></div></div>
+      {% else %}
+      <p class="muted mb-0">No notifications</p>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

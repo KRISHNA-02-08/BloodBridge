@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% block title %}Donor Dashboard — BloodBridge{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div>
+    <span>Donor Portal</span>
+    <h1>Donor Dashboard</h1>
+  </div>
+  <div class="d-flex gap-2 flex-wrap">
+    <a class="btn btn-red" href="{{ url_for('donor.donate') }}"><i class="bi bi-droplet-fill me-1"></i> Donate blood</a>
+    <a class="btn btn-outline-red" href="{{ url_for('donor.profile') }}"><i class="bi bi-pencil me-1"></i> Edit profile</a>
+  </div>
+</div>
+
+<div class="stats-grid">
+  <div class="stat-card">
+    <div class="stat-icon red"><i class="bi bi-droplet"></i></div>
+    <div><span>Blood group</span><strong>{{ profile.blood_group if profile else '-' }}</strong></div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon green"><i class="bi {{ 'bi-check-circle' if profile and profile.available else 'bi-pause-circle' }}"></i></div>
+    <div><span>Availability</span><strong>{{ 'Available' if profile and profile.available else 'Unavailable' }}</strong></div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon blue"><i class="bi bi-heart-pulse"></i></div>
+    <div><span>Donations</span><strong data-countup="{{ history|length }}">{{ history|length }}</strong></div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon orange"><i class="bi bi-calendar-event"></i></div>
+    <div><span>Scheduled</span><strong data-countup="{{ scheduled_count }}">{{ scheduled_count }}</strong></div>
+  </div>
+</div>
+
+<div class="panel mt-4">
+  <div class="panel-head">
+    <div>
+      <h3>Donation Eligibility Review</h3>
+      <span class="availability-caption">Standard {{ eligibility_info.interval_days }}-day whole-blood recovery window · Final eligibility is determined by on-site clinical screening</span>
+    </div>
+    <span class="status {{ 'fulfilled' if eligibility_info.interval_ok else 'pending' }}">
+      {{ 'Interval Met' if eligibility_info.interval_ok else (eligibility_info.days_remaining ~ ' days remaining') }}
+    </span>
+  </div>
+  <div class="eligibility-progress">
+    <div class="eligibility-progress-bar" style="width: {{ eligibility_info.progress_pct }}%;"></div>
+  </div>
+  <small class="muted">
+    {% if eligibility_info.days_since is none %}
+    No previous donation recorded on file. Ready for blood-bank screening.
+    {% else %}
+    {{ eligibility_info.days_since }} days since last recorded donation ({{ eligibility_info.progress_pct }}% of {{ eligibility_info.interval_days }}-day interval).
+    {% endif %}
+  </small>
+</div>
+
+<div class="row g-4 mt-1">
+  <div class="col-lg-7">
+    <div class="panel h-100">
+      <div class="panel-head">
+        <h3>Nearby Compatible Requests</h3>
+        <a href="{{ url_for('donor.nearby_requests') }}">View all</a>
+      </div>
+      {% for r in requests %}
+      <div class="request-mini">
+        <span class="blood-badge">{{ r.blood_group }}</span>
+        <div>
+          <strong>{{ r.hospital }}</strong>
+          <small>{{ r.units }} units · {{ r.city }} · {{ r.priority|title }}</small>
+        </div>
+        <form method="post" action="{{ url_for('donor.respond', request_id=r.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="btn btn-sm btn-outline-red">Respond</button>
+        </form>
+      </div>
+      {% else %}
+      <div class="empty-state"><i class="bi bi-broadcast"></i><p>No matching requests right now</p></div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="panel mb-4">
+      <div class="panel-head">
+        <h3>Nearby Blood Banks (Demo)</h3>
+        <a href="{{ url_for('main.blood_banks', q=profile.city if profile else '') }}">Open map</a>
+      </div>
+      {% for bank in nearby_banks %}
+      <div class="notice">
+        <i class="bi bi-geo-alt-fill"></i>
+        <div><strong>{{ bank.name }}</strong><small>{{ bank.address }} · {{ bank.hours }}</small></div>
+      </div>
+      {% endfor %}
+    </div>
+
+    <div class="panel">
+      <div class="panel-head"><h3>Notifications</h3></div>
+      {% for n in notifications %}
+      <div class="notice">
+        <i class="bi bi-bell"></i>
+        <div><strong>{{ n.title }}</strong><small>{{ n.message }}</small></div>
+      </div>
+      {% else %}
+      <p class="muted mb-0">No notifications</p>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

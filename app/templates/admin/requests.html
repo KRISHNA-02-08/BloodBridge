@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}Blood Requests — BloodBridge{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div><span>Coordination</span><h1>Blood Requests</h1></div>
+  <span class="count-badge">{{ requests|length }} requests</span>
+</div>
+
+<div class="panel mb-4">
+  <form class="row g-3 align-items-end" method="get" action="{{ url_for('admin.requests') }}">
+    <div class="col-md-4">
+      <label for="req-q">Search recipient, hospital, city, or group</label>
+      <input id="req-q" name="q" class="form-control" value="{{ q or '' }}" placeholder="e.g. O+, City Hospital...">
+    </div>
+    <div class="col-md-3">
+      <label for="req-status">Status</label>
+      <select id="req-status" name="status" class="form-control">
+        <option value="">All statuses</option>
+        {% for s in ['pending', 'approved', 'fulfilled', 'rejected'] %}
+        <option value="{{ s }}" {{ 'selected' if status == s else '' }}>{{ s|title }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-3">
+      <label for="req-priority">Priority</label>
+      <select id="req-priority" name="priority" class="form-control">
+        <option value="">All priorities</option>
+        {% for p in ['emergency', 'urgent', 'normal'] %}
+        <option value="{{ p }}" {{ 'selected' if priority == p else '' }}>{{ p|title }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-2">
+      <button class="btn btn-red w-100" type="submit" style="height: 44px;">Apply</button>
+    </div>
+  </form>
+</div>
+
+<div class="panel">
+  <div class="table-responsive">
+    <table class="table">
+      <thead><tr><th>Recipient</th><th>Group</th><th>Units</th><th>Hospital &amp; City</th><th>Priority</th><th>Status</th><th>Actions</th></tr></thead>
+      <tbody>
+        {% for r in requests %}
+        <tr>
+          <td><strong>{{ r.name }}</strong></td>
+          <td><span class="blood-badge">{{ r.blood_group }}</span></td>
+          <td>{{ r.units }}</td>
+          <td>{{ r.hospital }}{% if r.city %}<br><small class="muted">{{ r.city }}</small>{% endif %}</td>
+          <td><span class="status {{ 'rejected' if r.priority == 'emergency' else 'pending' if r.priority == 'urgent' else 'normal' }}">{{ r.priority }}</span></td>
+          <td><span class="status {{ r.status }}">{{ r.status }}</span></td>
+          <td>
+            {% if r.status != 'fulfilled' %}
+            <form class="inline-form" method="post" action="{{ url_for('admin.process_request', request_id=r.id, action='approved') }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button class="btn btn-sm btn-outline-primary">Approve</button>
+            </form>
+            <form class="inline-form" method="post" action="{{ url_for('admin.process_request', request_id=r.id, action='fulfilled') }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button class="btn btn-sm btn-success">Fulfill</button>
+            </form>
+            <form class="inline-form" method="post" action="{{ url_for('admin.process_request', request_id=r.id, action='rejected') }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button class="btn btn-sm btn-outline-danger">Reject</button>
+            </form>
+            {% else %}
+            <span class="muted small">Completed</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="7">No requests matched your filter.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
